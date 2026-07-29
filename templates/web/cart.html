@@ -1,0 +1,109 @@
+{% extends "web/base.html" %}
+
+{% block title %}Your cart - BLOOM{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="section-title mb-4">Your cart</h1>
+
+    {% if items %}
+        <div class="row">
+            <div class="col-lg-8 mb-4">
+                <div class="table-responsive">
+                    <table class="table align-middle cart-table">
+                        <thead>
+                        <tr>
+                            <th scope="col" colspan="2">Product</th>
+                            <th scope="col">Price</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Subtotal</th>
+                            <th scope="col"></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td style="width: 90px;">
+                                    <img src="{{ item.product.image_url }}" class="cart-thumb"
+                                         alt="{{ item.product.ap_name }}">
+                                </td>
+                                <td>
+                                    <a href="{% url 'web:product_single' %}?id={{ item.product.ap_id }}">
+                                        {{ item.product.ap_name }}
+                                    </a>
+                                    <div class="small text-muted">{{ item.product.category.ca_name }}</div>
+                                </td>
+                                <td>${{ item.product.ap_price }}</td>
+                                <td>
+                                    <!-- Auto-submits on change via bloom.js -->
+                                    <form method="post" action="{% url 'web:update_cart' %}" class="form-inline js-update-cart">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="item_id" value="{{ item.pk }}">
+                                        <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="99"
+                                               class="form-control form-control-sm mr-2" style="width: 80px;">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+                                    </form>
+                                </td>
+                                <td class="font-weight-bold">${{ item.subtotal }}</td>
+                                <td>
+                                    <form method="post" action="{% url 'web:remove_from_cart' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="item_id" value="{{ item.pk }}">
+                                        <button type="submit" class="btn btn-sm btn-link text-danger"
+                                                aria-label="Remove {{ item.product.ap_name }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{% url 'web:shop' %}" class="btn btn-outline-pink btn-sm">
+                    <i class="fas fa-arrow-left"></i> Continue shopping
+                </a>
+            </div>
+
+            <!-- ---------- Order summary & checkout ---------- -->
+            <div class="col-lg-4">
+                <div class="summary-card p-4">
+                    <h5 class="mb-3">Order summary</h5>
+                    <dl class="row mb-0">
+                        <dt class="col-7 font-weight-normal">Subtotal</dt>
+                        <dd class="col-5 text-right">${{ total }}</dd>
+                        <dt class="col-7 font-weight-normal">Shipping</dt>
+                        <dd class="col-5 text-right">
+                            {% if shipping %}${{ shipping }}{% else %}<span class="text-success">Free</span>{% endif %}
+                        </dd>
+                    </dl>
+                    <hr>
+                    <div class="d-flex justify-content-between h5">
+                        <span>Total</span><span class="price">${{ grand_total }}</span>
+                    </div>
+
+                    <form method="post" action="{% url 'web:checkout' %}" class="mt-3">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="{{ checkout_form.shipping_address.id_for_label }}" class="small font-weight-bold">
+                                Shipping address
+                            </label>
+                            {{ checkout_form.shipping_address }}
+                            {% for error in checkout_form.shipping_address.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-pink btn-block btn-lg">Place order</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+            <p class="lead">Your cart is empty.</p>
+            <a href="{% url 'web:shop' %}" class="btn btn-pink">Start shopping</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

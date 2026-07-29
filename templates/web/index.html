@@ -1,0 +1,128 @@
+{% extends "web/base.html" %}
+{% load static %}
+
+{% block title %}BLOOM - Fresh flowers delivered today{% endblock %}
+
+{% block content %}
+
+<!-- ===================== Hero banner carousel ===================== -->
+<section id="heroCarousel" class="carousel slide bloom-hero" data-ride="carousel">
+    <ol class="carousel-indicators">
+        {% for banner in banners %}
+            <li data-target="#heroCarousel" data-slide-to="{{ forloop.counter0 }}"
+                {% if forloop.first %}class="active"{% endif %}></li>
+        {% endfor %}
+    </ol>
+    <div class="carousel-inner">
+        {% for banner in banners %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <img src="{% static banner.image %}" class="d-block w-100 bloom-hero-img" alt="{{ banner.title }}">
+                <div class="carousel-caption text-left">
+                    <h1 class="display-4 font-weight-bold">{{ banner.title }}</h1>
+                    <p class="lead">{{ banner.subtitle }}</p>
+                    <a href="{% url 'web:shop' %}" class="btn btn-pink btn-lg">{{ banner.cta }}</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <a class="carousel-control-prev" href="#heroCarousel" role="button" data-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="sr-only">Previous</span>
+    </a>
+    <a class="carousel-control-next" href="#heroCarousel" role="button" data-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="sr-only">Next</span>
+    </a>
+</section>
+
+<!-- ===================== Service highlights ===================== -->
+<section class="container my-5">
+    <div class="row text-center">
+        {% for service in services %}
+            <div class="col-md-4 mb-3">
+                <div class="service-card h-100 p-4">
+                    <i class="fas fa-{{ service.icon }} fa-2x text-pink mb-3"></i>
+                    <h5>{{ service.title }}</h5>
+                    <p class="text-muted small mb-0">{{ service.text }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ===================== Category quick filter (AJAX) ===================== -->
+<section class="container my-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+        <h2 class="section-title mb-0">Our bouquets</h2>
+        <div class="dropdown">
+            <!-- Options come from /web_get_categories/ via bloom.js -->
+            <button class="btn btn-outline-pink dropdown-toggle" type="button" id="homeCategoryFilter"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                All categories
+            </button>
+            <div class="dropdown-menu dropdown-menu-right" id="homeCategoryFilterMenu"
+                 aria-labelledby="homeCategoryFilter">
+                <a class="dropdown-item active" href="#" data-category-id="">All categories</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Server-rendered first paint; refreshed in place by /get_product_details/ -->
+    <div class="row" id="productGrid">
+        {% for product in featured_products %}
+            <div class="col-6 col-md-4 col-lg-3 mb-4">
+                <div class="card product-card h-100">
+                    <a href="{% url 'web:product_single' %}?id={{ product.ap_id }}">
+                        <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.ap_name }}">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title mb-1">
+                            <a href="{% url 'web:product_single' %}?id={{ product.ap_id }}">{{ product.ap_name }}</a>
+                        </h6>
+                        <small class="text-muted mb-2">{{ product.category.ca_name }}</small>
+                        <div class="mt-auto d-flex align-items-center justify-content-between">
+                            <span class="price">${{ product.ap_price }}</span>
+                            <button class="btn btn-sm btn-pink js-add-to-cart" data-product-id="{{ product.ap_id }}">
+                                <i class="fas fa-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <p class="text-muted">No products yet - add some from the admin dashboard.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center">
+        <a href="{% url 'web:shop' %}" class="btn btn-outline-pink">View the whole shop</a>
+    </div>
+</section>
+
+<!-- ===================== Gallery ===================== -->
+<section class="container my-5">
+    <h2 class="section-title mb-3">From the studio</h2>
+    <div class="row no-gutters gallery">
+        {% for image in gallery %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <img src="{% static image %}" class="img-fluid gallery-img" alt="BLOOM studio {{ forloop.counter }}">
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ===================== Newsletter ===================== -->
+<section class="bloom-newsletter py-5">
+    <div class="container text-center">
+        <h3 class="text-white mb-2">Bloom in your inbox</h3>
+        <p class="text-white-50">Seasonal offers and arrangement tips - once a month, never more.</p>
+        <form class="form-inline justify-content-center" id="newsletterForm" novalidate>
+            <input type="email" class="form-control mr-2 mb-2" id="newsletterEmail" placeholder="you@example.com"
+                   aria-label="Email address" required>
+            <button type="submit" class="btn btn-pink mb-2">Subscribe</button>
+        </form>
+        <p class="small text-white-50 mb-0" id="newsletterFeedback" role="status"></p>
+    </div>
+</section>
+
+{% endblock %}

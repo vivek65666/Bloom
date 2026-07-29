@@ -1,0 +1,56 @@
+{% extends "web/base.html" %}
+
+{% block title %}Sign in - BLOOM{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <!-- ---------- Sign in ---------- -->
+        <div class="col-md-5 mb-4">
+            <div class="auth-card p-4">
+                <h2 class="h4 mb-3">Sign in</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="login">
+                    <div class="form-group">
+                        <label for="{{ login_form.username.id_for_label }}">Username</label>
+                        {{ login_form.username }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ login_form.password.id_for_label }}">Password</label>
+                        {{ login_form.password }}
+                    </div>
+                    <button type="submit" class="btn btn-pink btn-block">Sign in</button>
+                </form>
+                <p class="small text-muted mt-3 mb-0">
+                    Store administrator? <a href="{% url 'web:admin_login' %}">Use the admin login</a>.
+                </p>
+            </div>
+        </div>
+
+        <!-- ---------- Register ---------- -->
+        <div class="col-md-5 mb-4">
+            <div class="auth-card p-4">
+                <h2 class="h4 mb-3">Create an account</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="register">
+                    {% for field in register_form %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    {% for error in register_form.non_field_errors %}
+                        <div class="alert alert-danger py-2">{{ error }}</div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-outline-pink btn-block">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

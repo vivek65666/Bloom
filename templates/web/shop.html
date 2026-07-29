@@ -1,0 +1,78 @@
+{% extends "web/base.html" %}
+
+{% block title %}Shop - BLOOM{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="section-title mb-4">Shop</h1>
+
+    <div class="row">
+        <!-- ---------- Filter sidebar ---------- -->
+        <aside class="col-lg-3 mb-4">
+            <form method="get" action="{% url 'web:shop' %}" class="filter-card p-3">
+                <div class="form-group">
+                    <label for="q" class="small font-weight-bold">Search</label>
+                    <input type="search" class="form-control" id="q" name="q" value="{{ query }}"
+                           placeholder="Roses, peonies&hellip;">
+                </div>
+                <div class="form-group">
+                    <label for="category" class="small font-weight-bold">Category</label>
+                    <select class="form-control" id="category" name="category">
+                        <option value="">All categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.ca_id }}"
+                                    {% if selected_category == category.ca_id|stringformat:"s" %}selected{% endif %}>
+                                {{ category.ca_name }} ({{ category.product_count }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sort" class="small font-weight-bold">Sort by</label>
+                    <select class="form-control" id="sort" name="sort">
+                        <option value="">Newest</option>
+                        <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: low to high</option>
+                        <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: high to low</option>
+                        <option value="name" {% if sort == "name" %}selected{% endif %}>Name A-Z</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-pink btn-block">Apply filters</button>
+                <a href="{% url 'web:shop' %}" class="btn btn-link btn-block small">Reset</a>
+            </form>
+        </aside>
+
+        <!-- ---------- Product grid ---------- -->
+        <div class="col-lg-9">
+            <p class="text-muted small">{{ products|length }} product{{ products|length|pluralize }} found</p>
+            <div class="row">
+                {% for product in products %}
+                    <div class="col-6 col-md-4 mb-4">
+                        <div class="card product-card h-100">
+                            <a href="{% url 'web:product_single' %}?id={{ product.ap_id }}">
+                                <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.ap_name }}">
+                            </a>
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title mb-1">
+                                    <a href="{% url 'web:product_single' %}?id={{ product.ap_id }}">{{ product.ap_name }}</a>
+                                </h6>
+                                <small class="text-muted mb-2">{{ product.category.ca_name }}</small>
+                                <div class="mt-auto d-flex align-items-center justify-content-between">
+                                    <span class="price">${{ product.ap_price }}</span>
+                                    <button class="btn btn-sm btn-pink js-add-to-cart"
+                                            data-product-id="{{ product.ap_id }}">
+                                        <i class="fas fa-cart-plus"></i> Add
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-light border">No products match these filters.</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

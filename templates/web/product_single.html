@@ -1,0 +1,71 @@
+{% extends "web/base.html" %}
+
+{% block title %}{{ product.ap_name }} - BLOOM{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb bg-transparent px-0">
+            <li class="breadcrumb-item"><a href="{% url 'web:index' %}">Home</a></li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'web:shop' %}?category={{ product.category.ca_id }}">{{ product.category.ca_name }}</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.ap_name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <img src="{{ product.image_url }}" class="img-fluid rounded product-hero-img" alt="{{ product.ap_name }}">
+        </div>
+        <div class="col-md-6">
+            <h1 class="h2">{{ product.ap_name }}</h1>
+            <p class="text-muted">{{ product.category.ca_name }}</p>
+            <p class="h3 price mb-3">${{ product.ap_price }}</p>
+
+            {% if product.in_stock %}
+                <p class="text-success small"><i class="fas fa-check-circle"></i> In stock ({{ product.ap_stock }} available)</p>
+            {% else %}
+                <p class="text-danger small"><i class="fas fa-times-circle"></i> Currently out of stock</p>
+            {% endif %}
+
+            <p>{{ product.ap_description|linebreaksbr }}</p>
+
+            <!-- Plain POST form: works without JavaScript, enhanced by bloom.js -->
+            <form method="post" action="{% url 'web:add_to_cart' %}" class="form-inline mt-4" id="addToCartForm">
+                {% csrf_token %}
+                <input type="hidden" name="product_id" value="{{ product.ap_id }}">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <label class="mr-2 small font-weight-bold" for="quantity">Quantity</label>
+                <input type="number" class="form-control mr-3" id="quantity" name="quantity"
+                       value="1" min="1" max="99" style="width: 90px;">
+                <button type="submit" class="btn btn-pink btn-lg" {% if not product.in_stock %}disabled{% endif %}>
+                    <i class="fas fa-cart-plus"></i> Add to cart
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if related %}
+        <hr class="my-5">
+        <h2 class="section-title mb-3">You may also like</h2>
+        <div class="row">
+            {% for item in related %}
+                <div class="col-6 col-md-3 mb-4">
+                    <div class="card product-card h-100">
+                        <a href="{% url 'web:product_single' %}?id={{ item.ap_id }}">
+                            <img src="{{ item.image_url }}" class="card-img-top" alt="{{ item.ap_name }}">
+                        </a>
+                        <div class="card-body">
+                            <h6 class="card-title mb-1">
+                                <a href="{% url 'web:product_single' %}?id={{ item.ap_id }}">{{ item.ap_name }}</a>
+                            </h6>
+                            <span class="price">${{ item.ap_price }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
