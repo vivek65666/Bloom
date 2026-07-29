@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.log
+
+# Virtualenvs
+venv/
+.venv/
+env/
+
+# Local configuration & collected assets
+.env
+staticfiles/
+
+# Uploaded media (the generated demo art under media/products/ is committed)
+media/*
+!media/products/
